@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>分流管理器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>分流管理器</h1>
+        <p id="configPath">sing-box</p>
+      </div>
+      <div class="toolbar">
+        <span class="chip" id="serviceChip">service</span>
+        <span class="chip" id="checkChip">config</span>
+        <button id="toggleAssignBtn" class="layout-toggle" type="button" title="隐藏/显示分配线路">分配</button>
+        <button id="toggleOutboundsBtn" class="layout-toggle" type="button" title="隐藏/显示线路">线路</button>
+        <button id="toggleRulesBtn" class="layout-toggle" type="button" title="隐藏/显示当前规则">规则</button>
+        <button id="focusLogsBtn" class="layout-toggle focus-toggle" type="button" title="全屏查看最近连接">全屏</button>
+        <button id="refreshBtn" type="button" title="刷新">↻</button>
+        <button id="checkBtn" type="button" title="校验配置">✓</button>
+        <button id="restartBtn" type="button" title="重启 sing-box">⏻</button>
+      </div>
+    </header>
+
+    <main class="layout" id="layout">
+      <section class="panel logs-panel">
+        <div class="panel-head">
+          <div>
+            <h2>最近连接</h2>
+            <p id="logsSubtitle">优先读取 sing-box 实时连接</p>
+          </div>
+          <div class="panel-tools">
+            <label class="inline-check">
+              <input id="showIpToggle" type="checkbox" />
+              <span>显示 IP</span>
+            </label>
+            <input id="logFilter" type="search" placeholder="筛选域名 / outbound" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="logs-table">
+            <colgroup>
+              <col class="log-time-col" />
+              <col class="log-target-col" />
+              <col class="log-port-col" />
+              <col class="log-inbound-col" />
+              <col class="log-outbound-col" />
+              <col class="log-latency-col" />
+              <col class="log-download-col" />
+              <col class="log-status-col" />
+              <col class="log-action-col" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th class="target-head">
+                  <span>目标</span>
+                  <span
+                    id="targetColResizer"
+                    class="target-col-resizer"
+                    role="separator"
+                    aria-orientation="vertical"
+                    tabindex="0"
+                    title="拖动调整目标列宽"
+                  ></span>
+                </th>
+                <th>端口</th>
+                <th>入口</th>
+                <th>线路</th>
+                <th>用时/首字</th>
+                <th><button id="downloadSortBtn" class="th-sort" type="button" title="按下载速度排序">下载</button></th>
+                <th>状态</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="row-resizer" id="rowResizer" role="separator" aria-orientation="horizontal" title="拖动调整上下高度"></div>
+
+      <div class="col-resizer" id="colResizer" role="separator" aria-orientation="vertical" title="拖动调整侧栏宽度"></div>
+
+      <aside class="side">
+        <section class="panel assign-panel" id="assignPanel">
+          <h2>分配线路</h2>
+          <label>
+            <span>域名 / 关键词</span>
+            <input id="domainInput" autocomplete="off" placeholder="example.com" />
+          </label>
+          <div class="grid2">
+            <label>
+              <span>匹配</span>
+              <select id="matchType">
+                <option value="domain_suffix">后缀</option>
+                <option value="domain">完整域名</option>
+                <option value="domain_keyword">关键词</option>
+                <option value="ip_cidr">IP/CIDR</option>
+              </select>
+            </label>
+            <label>
+              <span>线路</span>
+              <select id="outboundSelect"></select>
+            </label>
+          </div>
+          <label>
+            <span>目标规则</span>
+            <select id="ruleIndex">
+              <option value="">新建优先规则</option>
+            </select>
+          </label>
+          <button class="primary" id="saveRuleBtn" type="button">保存并重启</button>
+          <p id="actionStatus" class="status-line"></p>
+        </section>
+
+        <section class="panel" id="outboundsPanel">
+          <h2 class="side-title">线路</h2>
+          <div id="outboundList" class="list"></div>
+        </section>
+
+        <section class="panel vps-status-panel" id="vpsStatus">
+          <div class="vps-panel-head">
+            <div>
+              <h2 id="vpsName">VPS</h2>
+              <p>运行状态</p>
+            </div>
+            <span id="vpsLevel" class="vps-level">读取中</span>
+          </div>
+          <div class="vps-grid">
+            <span>负载</span><strong id="vpsLoad">-</strong>
+            <span>内存</span><strong id="vpsMemory">-</strong>
+            <span>磁盘</span><strong id="vpsDisk">-</strong>
+            <span>运行</span><strong id="vpsUptime">-</strong>
+          </div>
+          <div class="vps-services" id="vpsServices"></div>
+        </section>
+      </aside>
+
+      <section class="panel rules-panel">
+        <div class="panel-head">
+          <div>
+            <h2>当前规则</h2>
+            <p>来自 /etc/s-box/sb.json</p>
+          </div>
+          <input id="ruleFilter" type="search" placeholder="筛选规则" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>匹配</th>
+                <th>线路 / 动作</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="loginDialog">
+      <form method="dialog" class="login-box">
+        <h2>管理 token</h2>
+        <input id="tokenInput" type="password" autocomplete="current-password" placeholder="token" />
+        <button id="loginBtn" class="primary" type="button">进入</button>
+        <p id="loginStatus" class="status-line"></p>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

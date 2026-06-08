@@ -1,0 +1,17 @@
+{
+  "name": "split-manager",
+  "version": "1.0.0",
+  "description": "Small web manager for sing-box split routing",
+  "main": "server.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yisallu/split-manager.git"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
