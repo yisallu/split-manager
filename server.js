@@ -697,6 +697,8 @@ function combineConnections(clashLog, journalLog) {
       ok: clashLog.ok,
       count: (clashLog.entries || []).length,
       error: clashLog.error || '',
+      uploadTotal: clashLog.totals?.upload || 0,
+      downloadTotal: clashLog.totals?.download || 0,
     },
     journal: {
       ok: journalLog.ok,
@@ -986,6 +988,8 @@ async function liveConnections() {
       ok: clashLog.ok,
       count: (clashLog.entries || []).length,
       error: clashLog.error || '',
+      uploadTotal: clashLog.totals?.upload || 0,
+      downloadTotal: clashLog.totals?.download || 0,
     },
     updatedAt: new Date().toISOString(),
   };
